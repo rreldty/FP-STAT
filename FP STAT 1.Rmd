@@ -1,0 +1,193 @@
+---
+title: "FP STAT"
+author: "Krisna Agung Prabowo"
+date: "2024-06-25"
+output: html_document
+---
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(gridExtra)
+```
+```{r}
+app_data <- read.csv("C:/Users/ASUS/Downloads/FP STAT/archive/Screentime - App Details.csv")
+```
+
+```{r}
+View(app_data)
+```
+
+```{r}
+summary(app_data)
+```
+```{r}
+app_frequency <- table(data$App)
+```
+
+```{r}
+app_frequency_df <- as.data.frame(app_frequency)
+colnames(app_frequency_df) <- c("App", "Frequency")
+```
+
+```{r}
+ggplot(app_frequency_df, aes(x = reorder(App, -Frequency), y = Frequency)) +
+  geom_bar(stat = "identity", fill = "skyblue", color = "darkblue") +
+  labs(title = "Frequency of App Usage",
+       x = "App",
+       y = "Frequency") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+```{r}
+app_frequency <- table(data$App)
+app_frequency_df <- as.data.frame(app_frequency)
+colnames(app_frequency_df) <- c("App", "Frequency")
+```
+```{r}
+data <- merge(data, app_frequency_df, by = "App")
+
+```
+```{r}
+ggplot(data, aes(x = reorder(App, -Frequency), y = Times.opened)) +
+  geom_boxplot(fill = "skyblue", color = "darkblue") +
+  labs(title = "Boxplot of Times Opened by App Frequency",
+       x = "App (ordered by frequency)",
+       y = "Times Opened") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+
+```{r}
+ggplot(data, aes(x = reorder(App, -Frequency), y = Usage)) +
+  geom_boxplot(fill = "skyblue", color = "darkblue") +
+  labs(title = "Boxplot of Time Usage by App Frequency",
+       x = "App (ordered by frequency)",
+       y = "Usage") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+
+
+```{r}
+ggplot(app_data, aes(x = Usage)) + 
+  geom_histogram(binwidth = 10, fill = "blue", color = "black") +
+  theme_minimal() +
+  labs(title = "Distribution of Usage Time", x = "Usage Time (minutes)", y = "Frequency")
+```
+```{r}
+ggplot(app_data, aes(y = Notifications)) + 
+  geom_boxplot(fill = "orange", color = "black") +
+  theme_minimal() +
+  labs(title = "Boxplot of Number of Notifications", y = "Number of Notifications")
+```
+```{r}
+ggplot(app_data, aes(y = Times.opened)) + 
+  geom_boxplot(fill = "green", color = "black") +
+  theme_minimal() +
+  labs(title = "Boxplot of Number of Opens", y = "Number of Opens")
+```
+```{r}
+usage_min <- min(data$Usage, na.rm = TRUE)
+usage_max <- max(data$Usage, na.rm = TRUE)
+usage_range <- range(data$Usage, na.rm = TRUE)
+usage_mean_deviation <- mean(abs(data$Usage - mean(data$Usage, na.rm = TRUE)), na.rm = TRUE)
+usage_variance <- var(data$Usage, na.rm = TRUE)
+usage_sd <- sd(data$Usage, na.rm = TRUE)
+```
+
+```{r}
+cat("Dispersi untuk Usage:\n")
+cat("Min:", usage_min, "\n")
+cat("Max:", usage_max, "\n")
+cat("Range:", usage_max - usage_min, "\n")
+cat("Mean Deviation:", usage_mean_deviation, "\n")
+cat("Variance:", usage_variance, "\n")
+cat("Standard Deviation:", usage_sd, "\n")
+```
+```{r}
+notifications_min <- min(data$Notifications, na.rm = TRUE)
+notifications_max <- max(data$Notifications, na.rm = TRUE)
+notifications_range <- range(data$Notifications, na.rm = TRUE)
+notifications_mean_deviation <- mean(abs(data$Notifications - mean(data$Notifications, na.rm = TRUE)), na.rm = TRUE)
+notifications_variance <- var(data$Notifications, na.rm = TRUE)
+notifications_sd <- sd(data$Notifications, na.rm = TRUE)
+```
+
+```{r}
+cat("Dispersi untuk Notifications:\n")
+cat("Min:", notifications_min, "\n")
+cat("Max:", notifications_max, "\n")
+cat("Range:", notifications_max - notifications_min, "\n")
+cat("Mean Deviation:", notifications_mean_deviation, "\n")
+cat("Variance:", notifications_variance, "\n")
+cat("Standard Deviation:", notifications_sd, "\n")
+```
+```{r}
+times_opened_min <- min(data$Times.opened, na.rm = TRUE)
+times_opened_max <- max(data$Times.opened, na.rm = TRUE)
+times_opened_range <- range(data$Times.opened, na.rm = TRUE)
+times_opened_mean_deviation <- mean(abs(data$Times.opened - mean(data$Times.opened, na.rm = TRUE)), na.rm = TRUE)
+times_opened_variance <- var(data$Times.opened, na.rm = TRUE)
+times_opened_sd <- sd(data$Times.opened, na.rm = TRUE)
+```
+```{r}
+cat("Dispersi untuk Times.opened:\n")
+cat("Min:", times_opened_min, "\n")
+cat("Max:", times_opened_max, "\n")
+cat("Range:", times_opened_max - times_opened_min, "\n")
+cat("Mean Deviation:", times_opened_mean_deviation, "\n")
+cat("Variance:", times_opened_variance, "\n")
+cat("Standard Deviation:", times_opened_sd, "\n")
+```
+
+
+
+```{r}
+cor_usage_notifications <- cor(app_data$Usage, app_data$Notifications)
+cor_opens_notifications <- cor(app_data$Times.opened, app_data$Notifications)
+```
+
+```{r}
+cor_usage_notifications
+cor_opens_notifications
+```
+```{r}
+ggplot(app_data, aes(x = Usage, y = Notifications)) + 
+  geom_point(color = "blue") +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  theme_minimal() +
+  labs(title = "Usage Time vs. Number of Notifications", x = "Usage Time (minutes)", y = "Number of Notifications")
+```
+```{r}
+ggplot(app_data, aes(x = Times.opened, y = Notifications)) + 
+  geom_point(color = "green") +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  theme_minimal() +
+  labs(title = "Number of Opens vs. Number of Notifications", x = "Number of Opens", y = "Number of Notifications")
+```
+```{r}
+boxplot_gg <- ggplot(data, aes(x=UsageCategory, y=Notifications)) +
+  geom_boxplot(fill = "skyblue", color = "darkblue") +
+  labs(title="Boxplot of Notifications by Usage Category",
+       x="Usage Category",
+       y="Notifications") +
+  theme_minimal()
+```
+
+```{r}
+scatter_gg <- ggplot(data, aes(x=Times.opened, y=Notifications)) +
+  geom_point(color = "darkred") +
+  geom_smooth(method = "lm", col = "blue") +
+  labs(title="Scatter Plot of Number of Opens vs Notifications",
+       x="Number of Opens",
+       y="Notifications") +
+  theme_minimal()
+```
+
+```{r}
+grid.arrange(boxplot_gg, scatter_gg, ncol = 2)
+```
+

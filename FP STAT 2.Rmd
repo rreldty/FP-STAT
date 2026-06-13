@@ -1,0 +1,109 @@
+---
+title: "FP STAT 2"
+author: "Krisna Agung Prabowo"
+date: "2024-06-25"
+output: html_document
+---
+
+```{r}
+data <- read.csv("C:/Users/ASUS INDONESIA/Downloads/Screentime - App Details.csv")
+```
+
+```{r}
+data$Date <- as.Date(data$Date, format="%m/%d/%Y")
+```
+
+```{r}
+summary(data)
+```
+```{r}
+library(ggplot2)
+ggplot(data, aes(x=Usage, y=Notifications)) +
+  geom_point() +
+  geom_smooth(method=lm) +
+  labs(title="Hubungan antara Usage dan Notifications",
+       x="Usage (minutes)",
+       y="Notifications")
+```
+
+```{r}
+library(ggplot2)
+ggplot(data, aes(x=Times.opened, y=Notifications)) +
+  geom_point() +
+  geom_smooth(method=lm) +
+  labs(title="Hubungan antara Times Opened dan Notifications",
+       x="Times.opened",
+       y="Notifications")
+```
+
+
+
+```{r}
+cor.test(data$Usage, data$Notifications)
+```
+```{r}
+model <- lm(Notifications ~ Usage, data=data)
+summary(model)
+```
+```{r}
+data$UsageCategory <- cut(data$Usage, 
+                          breaks = quantile(data$Usage, probs = c(0, 1/3, 2/3, 1)), 
+                          labels = c("Low", "Medium", "High"), 
+                          include.lowest = TRUE)
+```
+```{r}
+anova_result <- aov(Notifications ~ UsageCategory, data = data)
+summary(anova_result)
+```
+```{r}
+tukey_result <- TukeyHSD(anova_result)
+print(tukey_result)
+```
+```{r}
+plot(tukey_result)
+```
+```{r}
+ggplot(data, aes(x=UsageCategory, y=Notifications)) +
+  geom_boxplot(fill = "skyblue", color = "darkblue") +
+  labs(title="Boxplot of Notifications by Usage Category",
+       x="Usage Category",
+       y="Notifications") +
+  theme_minimal()
+```
+```{r}
+cor_test_opened <- cor.test(data$Times.opened, data$Notifications)
+print(cor_test_opened)
+```
+```{r}
+model_opened <- lm(Notifications ~ Times.opened, data=data)
+summary(model_opened)
+```
+```{r}
+data$OpenedCategory <- cut(data$Times.opened, 
+                           breaks = quantile(data$Times.opened, probs = c(0, 1/3, 2/3, 1)), 
+                           labels = c("Low", "Medium", "High"), 
+                           include.lowest = TRUE)
+```
+
+```{r}
+anova_result_opened <- aov(Notifications ~ OpenedCategory, data = data)
+summary(anova_result_opened)
+```
+
+```{r}
+tukey_result_opened <- TukeyHSD(anova_result_opened)
+print(tukey_result_opened)
+```
+```{r}
+plot(tukey_result_opened)
+
+```
+```{r}
+ggplot(data, aes(x=OpenedCategory, y=Notifications)) +
+  geom_boxplot(fill = "skyblue", color = "darkblue") +
+  labs(title="Boxplot of Notifications by Times Opened Category",
+       x="Times Opened Category",
+       y="Notifications") +
+  theme_minimal()
+```
+
