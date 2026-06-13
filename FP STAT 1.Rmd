@@ -1,6 +1,6 @@
 ---
 title: "FP STAT"
-author: "Krisna Agung Prabowo"
+author: "Farrel Aditya Rosyidi"
 date: "2024-06-25"
 output: html_document
 ---
